@@ -59,6 +59,7 @@ int main(int argc, char *argv[]) {
     int tests_passed = 0;
     int tests_failed = 0;
     int tests_skipped = 0;
+    int module_load_errors = 0;
 
     int opt;
     while ((opt = getopt(argc, argv, "d:U:t:a:")) != -1) {
@@ -126,12 +127,14 @@ int main(int argc, char *argv[]) {
             lib_handle = dlopen(full_lib_path, RTLD_LAZY);
             if (!lib_handle) {
                 fprintf(stderr, "Error loading %s: %s\n", full_lib_path, dlerror());
+                module_load_errors++;
                 continue;
             }
 
             run_test = (run_test_t)dlsym(lib_handle, "run_test");
             if (!run_test) {
                 fprintf(stderr, "Symbol 'run_test' not found in %s\n", full_lib_path);
+                module_load_errors++;
                 dlclose(lib_handle);
                 continue;
             }
@@ -162,6 +165,7 @@ int main(int argc, char *argv[]) {
     printf("  Passed:             %d\n", tests_passed);
     printf("  Failed:             %d\n", tests_failed);
     printf("  Skipped:            %d\n", tests_skipped);
+    printf("  Module load errors: %d\n", module_load_errors);
     printf("========================================\n");
 
     if (tests_run == 0) {
